@@ -6,6 +6,6 @@
   "documentation": "https://github.com/aidancopps/ha-cert-monitor",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/aidancopps/ha-cert-monitor/issues",
-  "requirements": ["cryptography>=41.0.0"],
+  "requirements": [],
   "version": "1.0.0"
 }
