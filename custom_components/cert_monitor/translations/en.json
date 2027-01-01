@@ -1,0 +1,79 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add SSL Certificate Endpoint",
+        "description": "Enter the HTTPS/TLS endpoint whose certificate you want to monitor.",
+        "data": {
+          "host": "Host or IP address",
+          "port": "Port",
+          "name": "Friendly name (optional)",
+          "server_name": "Server name / SNI override (optional)",
+          "verify_ssl": "Verify SSL certificate chain and hostname",
+          "timeout": "Connection timeout (seconds)",
+          "scan_interval": "Check interval (hours)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to establish a TLS connection to the host and port.",
+      "invalid_host": "Please enter a valid host or IP address.",
+      "unknown": "Unexpected error while checking the certificate."
+    },
+    "abort": {
+      "already_configured": "This TLS endpoint is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "SSL Certificate Monitor Options",
+        "data": {
+          "server_name": "Server name / SNI override (optional)",
+          "verify_ssl": "Verify SSL certificate chain and hostname",
+          "timeout": "Connection timeout (seconds)",
+          "scan_interval": "Check interval (hours)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to establish a TLS connection with these settings.",
+      "unknown": "Unexpected error while validating options."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "expiration": {
+        "name": "Expiration"
+      },
+      "days_remaining": {
+        "name": "Days remaining"
+      },
+      "subject": {
+        "name": "Subject"
+      },
+      "key_length": {
+        "name": "Key length"
+      },
+      "issuer": {
+        "name": "Issuer"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "valid": "Valid",
+          "invalid": "Invalid",
+          "expired": "Expired"
+        }
+      },
+      "issued": {
+        "name": "Issued"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Refresh"
+      }
+    }
+  }
+}
