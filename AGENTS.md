@@ -25,7 +25,11 @@ Guidance for coding agents working on **SSL Certificate Monitor** (`ha-cert-moni
 - `custom_components/cert_monitor/sensor.py` & `button.py`
   - Grouped under one HA Device per endpoint.
   - Sensors: `expiration` (`timestamp` + full metadata attributes), `days_remaining` (`days`), `subject`, `key_length` (`bits`, diagnostic + algorithm/curve attributes), `issuer` (diagnostic), `status` (`enum`: `valid` / `invalid` / `expired`), `issued` (`timestamp`, diagnostic).
-  - Button: `refresh` (`config`) calls `coordinator.async_request_refresh()`.
+  - Button: `refresh` (`config`) calls `coordinator.async_request_refresh()`. It is always available so a failed check can be retried.
+- `custom_components/cert_monitor/frontend/`
+  - `__init__.py` serves the card at `/cert_monitor/cert-monitor-card.js` and loads it with `add_extra_js_url` from `async_setup` (once per Home Assistant start, not per config entry). The manifest version in the URL busts browser caches.
+  - `cert-monitor-card.js` is a dependency-free custom element with no build step. It reads the `expiration` sensor's attributes, finding entities by `platform` and `translation_key`, so keep those attribute names and keys in sync with it.
+  - Certificate fields are untrusted remote data: set them with `textContent`, never `innerHTML`.
 - `custom_components/cert_monitor/strings.json` & `translations/en.json`
   - Keep both files in sync whenever adding/changing config fields, error keys, or entity translation keys.
 - `hacs.json` & `custom_components/cert_monitor/manifest.json`
@@ -39,6 +43,9 @@ python -m py_compile custom_components\cert_monitor\*.py tests\test_cert_checker
 
 # Unit tests (stubs cryptography automatically if not installed locally)
 python -m unittest discover -s tests -v
+
+# Card syntax check
+node --check custom_components/cert_monitor/frontend/cert-monitor-card.js
 
 # Lint (matches .github/workflows/lint.yml)
 python -m ruff check .
