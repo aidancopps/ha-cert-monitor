@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 import socket
 import ssl
 from typing import Any
@@ -51,7 +51,7 @@ class CertificateInfo:
     status: str = "valid"
     error: str | None = None
     last_checked: datetime = field(
-        default_factory=lambda: datetime.now(timezone.utc)
+        default_factory=lambda: datetime.now(UTC)
     )
 
     def as_attributes(self) -> dict[str, Any]:
@@ -86,8 +86,8 @@ class CertificateInfo:
 def _as_utc(dt: datetime) -> datetime:
     """Ensure a datetime is timezone-aware in UTC."""
     if dt.tzinfo is None:
-        return dt.replace(tzinfo=timezone.utc)
-    return dt.astimezone(timezone.utc)
+        return dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC)
 
 
 def _get_common_name(name: x509.Name) -> str | None:
@@ -161,14 +161,16 @@ def _fetch_der_cert(
         context.verify_mode = ssl.CERT_NONE
 
     try:
-        with socket.create_connection((host, port), timeout=timeout) as raw_sock:
-            with context.wrap_socket(raw_sock, server_hostname=server_name) as tls_sock:
-                der_cert = tls_sock.getpeercert(binary_form=True)
-                if not der_cert:
-                    raise CertConnectionError(
-                        f"No TLS certificate returned by {host}:{port}"
-                    )
-                return der_cert
+        with (
+            socket.create_connection((host, port), timeout=timeout) as raw_sock,
+            context.wrap_socket(raw_sock, server_hostname=server_name) as tls_sock,
+        ):
+            der_cert = tls_sock.getpeercert(binary_form=True)
+            if not der_cert:
+                raise CertConnectionError(
+                    f"No TLS certificate returned by {host}:{port}"
+                )
+            return der_cert
     except ssl.SSLCertVerificationError:
         raise
     except (OSError, ssl.SSLError, TimeoutError) as err:
@@ -188,7 +190,7 @@ def parse_der_certificate(
     now: datetime | None = None,
 ) -> CertificateInfo:
     """Parse DER-encoded X.509 certificate bytes into a CertificateInfo."""
-    checked_at = _as_utc(now or datetime.now(timezone.utc))
+    checked_at = _as_utc(now or datetime.now(UTC))
     cert = x509.load_der_x509_certificate(der_cert)
 
     not_before = _as_utc(

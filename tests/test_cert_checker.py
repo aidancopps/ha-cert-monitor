@@ -4,9 +4,11 @@ Uses lightweight stubs for ``cryptography`` when it is not installed locally so
 the module logic can still be verified outside a Home Assistant container.
 """
 
+# ruff: noqa: D101, D102, D107
+
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 import importlib.util
 import pathlib
 import ssl
@@ -195,7 +197,7 @@ class TestCertChecker(unittest.TestCase):
     """Tests for parse_der_certificate and fetch_certificate_info."""
 
     def test_valid_ec_certificate(self) -> None:
-        now = datetime(2027, 1, 1, 12, 0, tzinfo=timezone.utc)
+        now = datetime(2027, 1, 1, 12, 0, tzinfo=UTC)
         fake_cert = _FakeCert(
             not_before=now - timedelta(days=30),
             not_after=now + timedelta(days=60),
@@ -231,7 +233,7 @@ class TestCertChecker(unittest.TestCase):
         self.assertIsNone(info.error)
 
     def test_expired_rsa_certificate(self) -> None:
-        now = datetime(2027, 1, 1, 12, 0, tzinfo=timezone.utc)
+        now = datetime(2027, 1, 1, 12, 0, tzinfo=UTC)
         fake_cert = _FakeCert(
             not_before=now - timedelta(days=95),
             not_after=now - timedelta(days=5),
@@ -262,7 +264,7 @@ class TestCertChecker(unittest.TestCase):
         self.assertEqual(info.error, "certificate has expired")
 
     def test_fetch_falls_back_on_verification_error(self) -> None:
-        now = datetime(2027, 1, 1, 12, 0, tzinfo=timezone.utc)
+        now = datetime(2027, 1, 1, 12, 0, tzinfo=UTC)
         fake_cert = _FakeCert(
             not_before=now - timedelta(days=10),
             not_after=now + timedelta(days=80),
