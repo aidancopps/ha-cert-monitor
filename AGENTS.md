@@ -56,5 +56,5 @@ python -c "import json, pathlib; [json.loads(p.read_text('utf-8')) for p in [pat
   - `.github/workflows/lint.yml` — `ruff check .` on Python 3.14 using `.ruff.toml` and `requirements.txt`.
   - `.github/workflows/validate.yml` — Home Assistant `hassfest` validation.
   - `.github/workflows/release.yml` — semantic-release + version bump in `manifest.json`.
-  - `.github/workflows/dependabot-auto-merge.yml` — intentionally uses `on: pull_request:` (not `pull_request_target`, which GitHub restricts by default on public repositories). Dependabot PRs run on the base repo, so `GITHUB_TOKEN` still gets write access while fork PRs stay read-only.
+  - `.github/workflows/dependabot-auto-merge.yml` — intentionally uses `on: pull_request:` (not `pull_request_target`, which GitHub restricts by default on public repositories). Dependabot PRs run on the base repo, so `GITHUB_TOKEN` still gets write access while fork PRs stay read-only. It calls `lint.yml` and `validate.yml` and merges only after both pass (`needs`), so add any new check workflow there too.
 - **Tests lint note:** `tests/test_cert_checker.py` uses `# ruff: noqa: D101, D102, D107` for lightweight stub classes to satisfy `.ruff.toml`'s docstring rules.
