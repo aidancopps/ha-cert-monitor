@@ -47,6 +47,11 @@ class CertMonitorRefreshButton(CoordinatorEntity[CertMonitorCoordinator], Button
             model=f"{coordinator.host}:{coordinator.port}",
         )
 
+    @property
+    def available(self) -> bool:
+        """Stay available after a failed check so it can be retried."""
+        return True
+
     async def async_press(self) -> None:
         """Handle button press."""
         await self.coordinator.async_request_refresh()
