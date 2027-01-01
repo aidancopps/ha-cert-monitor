@@ -15,7 +15,7 @@ import ssl
 import sys
 import types
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 
 def _install_cryptography_stubs() -> None:
@@ -49,21 +49,13 @@ def _install_cryptography_stubs() -> None:
         pass
 
     class RSAPublicKey:
-        def __init__(self, key_size: int) -> None:
-            self.key_size = key_size
-
-    class _Curve:
-        def __init__(self, name: str) -> None:
-            self.name = name
+        pass
 
     class EllipticCurvePublicKey:
-        def __init__(self, key_size: int, curve_name: str) -> None:
-            self.key_size = key_size
-            self.curve = _Curve(curve_name)
+        pass
 
     class DSAPublicKey:
-        def __init__(self, key_size: int) -> None:
-            self.key_size = key_size
+        pass
 
     class Ed25519PublicKey:
         pass
@@ -122,6 +114,15 @@ from cryptography import x509  # noqa: E402
 from cryptography.hazmat.primitives.asymmetric import ec, rsa  # noqa: E402
 
 
+def _fake_public_key(key_class: type, key_size: int, curve_name: str | None = None):
+    """Return a key that passes isinstance checks for the real or stubbed class."""
+    key = MagicMock(spec=key_class)
+    key.key_size = key_size
+    if curve_name is not None:
+        key.curve = types.SimpleNamespace(name=curve_name)
+    return key
+
+
 class _FakeAttr:
     def __init__(self, value: str) -> None:
         self.value = value
@@ -155,7 +156,7 @@ class _FakeExtensions:
 
     def get_extension_for_class(self, _cls):
         if self._sans is None:
-            raise x509.ExtensionNotFound()
+            raise x509.ExtensionNotFound("No SAN extension", None)
         return _FakeExtension(self._sans)
 
 
@@ -201,7 +202,7 @@ class TestCertChecker(unittest.TestCase):
         fake_cert = _FakeCert(
             not_before=now - timedelta(days=30),
             not_after=now + timedelta(days=60),
-            public_key=ec.EllipticCurvePublicKey(256, "secp256r1"),
+            public_key=_fake_public_key(ec.EllipticCurvePublicKey, 256, "secp256r1"),
             sans=["router.example.com", "*.example.com"],
         )
 
@@ -237,7 +238,7 @@ class TestCertChecker(unittest.TestCase):
         fake_cert = _FakeCert(
             not_before=now - timedelta(days=95),
             not_after=now - timedelta(days=5),
-            public_key=rsa.RSAPublicKey(2048),
+            public_key=_fake_public_key(rsa.RSAPublicKey, 2048),
             sans=None,
         )
 
@@ -268,7 +269,7 @@ class TestCertChecker(unittest.TestCase):
         fake_cert = _FakeCert(
             not_before=now - timedelta(days=10),
             not_after=now + timedelta(days=80),
-            public_key=rsa.RSAPublicKey(4096),
+            public_key=_fake_public_key(rsa.RSAPublicKey, 4096),
         )
         verify_err = ssl.SSLCertVerificationError(1, "self-signed certificate")
         verify_err.verify_message = "self-signed certificate"
