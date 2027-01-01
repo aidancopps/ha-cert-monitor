@@ -10,6 +10,7 @@ Unlike the built-in `cert_expiry` integration, this integration exposes full X.5
 - **SNI Override**: Connect to a local IP (such as `127.0.0.1` or a LAN IP) while sending your domain name for SNI and hostname verification—handy for checking Home Assistant's own certificate or reverse-proxied services without hairpin NAT issues.
 - **Graceful Validation**: When chain or hostname verification fails, the peer certificate is still inspected so you can see *what* cert is being served alongside `is_valid: false` and the verification error.
 - **6-hour default polling** (configurable from 1 to 168 hours) plus a manual **Refresh** button per certificate.
+- **Dashboard card included**: See every certificate at a glance, problems first. No dashboard resource to add.
 - **HACS compatible**: Includes `hacs.json` for installation as a custom repository.
 - **No extra dependencies**: Uses Python's `cryptography` library, which is already bundled with Home Assistant.
 
@@ -56,6 +57,30 @@ If your Home Assistant Container instance serves HTTPS directly on port `8123` (
 - **Host or IP address**: `127.0.0.1` (or the Pi's LAN IP)
 - **Port**: `8123` (or `443`)
 - **Server name / SNI override**: your public domain (e.g., `ha.example.com`)
+
+## Dashboard Card
+
+The integration loads its own card. After installing or updating, restart Home Assistant and refresh your browser, then edit a dashboard and add **Certificate Monitor Card**.
+
+The card finds all monitored certificates automatically and lists expired, invalid and soon-to-expire ones first. Tap a certificate for its details, **Check now** and **History**.
+
+All options are optional and can be set in the visual editor:
+
+| Option | Default | Description |
+|---|---|---|
+| `title` | `Certificates` | Card title |
+| `devices` | all | List of device IDs to show |
+| `warning_days` | `21` | Show a warning below this many days |
+| `critical_days` | `7` | Show as critical below this many days |
+
+```yaml
+type: custom:cert-monitor-card
+title: Certificates
+warning_days: 21
+critical_days: 7
+```
+
+If you previously added `cert-monitor-card.js` as a dashboard resource yourself, remove that resource.
 
 ## Example Expiry Alert Automation
 
