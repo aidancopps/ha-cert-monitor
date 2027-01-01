@@ -1,11 +1,11 @@
 {
   "domain": "cert_monitor",
   "name": "SSL Certificate Monitor",
-  "codeowners": [],
+  "codeowners": ["@aidancopps"],
   "config_flow": true,
-  "documentation": "https://github.com/OWNER/cert-monitor",
+  "documentation": "https://github.com/aidancopps/ha-cert-monitor",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/OWNER/cert-monitor/issues",
+  "issue_tracker": "https://github.com/aidancopps/ha-cert-monitor/issues",
   "requirements": ["cryptography>=41.0.0"],
   "version": "1.0.0"
 }
